@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stat, complaint_table %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block heading %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="stats">
+  {{ stat('', 'fa-user-graduate', totals.students, 'Registered students') }}
+  {{ stat('', 'fa-user-gear', totals.staff, 'Staff members') }}
+  {{ stat('', 'fa-clipboard-list', counts.Total, 'Total complaints') }}
+  {{ stat('s-pending', 'fa-hourglass-half', counts['Pending'], 'Pending') }}
+  {{ stat('s-progress', 'fa-gears', counts['In Progress'], 'In Progress') }}
+  {{ stat('s-resolved', 'fa-circle-check', counts['Resolved'], 'Resolved') }}
+  {{ stat('s-rejected', 'fa-circle-xmark', counts['Rejected'], 'Rejected') }}
+  {{ stat('s-pending', 'fa-user-slash', unassigned, 'Open &amp; unassigned'|safe) }}
+</div>
+
+<div class="grid-2">
+  <div class="card"><h3>Complaints by status</h3><div class="chart-box"><canvas id="statusChart"></canvas></div></div>
+  <div class="card"><h3>Complaints by category</h3><div class="chart-box"><canvas id="categoryChart"></canvas></div></div>
+</div>
+<div class="card"><h3>Monthly complaint trend</h3><div class="chart-box"><canvas id="trendChart"></canvas></div></div>
+
+<div class="card">
+  <div class="card-head"><h2>Staff performance</h2><a class="btn btn-sm btn-outline" href="{{ url_for('manage_staff') }}">Manage staff</a></div>
+  {% if performance %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Staff</th><th>Department</th><th>Assigned</th><th>Pending</th><th>In progress</th><th>Resolved</th><th>Resolution rate</th><th>Avg. time to resolve</th></tr></thead>
+    <tbody>
+    {% for p in performance %}
+    {% set rate = (p.resolved * 100 / p.assigned)|round|int if p.assigned else 0 %}
+    <tr><td><b>{{ p.name }}</b></td><td>{{ p.department }}</td><td>{{ p.assigned }}</td><td>{{ p.pending }}</td><td>{{ p.in_progress }}</td><td>{{ p.resolved }}</td>
+      <td><div style="display:flex;align-items:center;gap:.5rem"><div class="progress" style="flex:1"><span style="width:{{ rate }}%"></span></div><span class="small">{{ rate }}%</span></div></td>
+      <td>{% if p.avg_hours is not none %}{{ p.avg_hours }} h{% else %}<span class="muted">—</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}<div class="empty">No staff accounts yet.</div>{% endif %}
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>Latest complaints</h2><a class="btn btn-sm btn-outline" href="{{ url_for('admin_reports') }}">All complaints &amp; reports</a></div>
+  {{ complaint_table(recent, show_student=True, empty_text='No complaints have been submitted yet.') }}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+(function () {
+  if (typeof Chart === "undefined") return;
+  var counts = {{ counts|tojson }};
+  var byCat = {{ by_category|tojson }};
+  var monthly = {{ monthly|tojson }};
+  new Chart(document.getElementById("statusChart"), {
+    type: "doughnut",
+    data: { labels: ["Pending", "In Progress", "Resolved", "Rejected"],
+      datasets: [{ data: [counts["Pending"], counts["In Progress"], counts["Resolved"], counts["Rejected"]],
+        backgroundColor: ["#f59e0b", "#0ea5e9", "#16a34a", "#dc2626"], borderWidth: 2 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } }
+  });
+  new Chart(document.getElementById("categoryChart"), {
+    type: "bar",
+    data: { labels: byCat.map(function (r) { return r.label; }),
+      datasets: [{ label: "Complaints", data: byCat.map(function (r) { return r.n; }), backgroundColor: "#2563eb", borderRadius: 6 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+  new Chart(document.getElementById("trendChart"), {
+    type: "line",
+    data: { labels: monthly.map(function (r) { return r.label; }),
+      datasets: [{ label: "Complaints", data: monthly.map(function (r) { return r.n; }), borderColor: "#2563eb",
+        backgroundColor: "rgba(37,99,235,.12)", fill: true, tension: .3 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% macro body() %}
+<div class="card center" style="max-width:520px;margin:2rem auto">
+  <div style="font-size:3rem;font-weight:800;color:var(--blue-600)">{{ code }}</div>
+  <h2>{{ title }}</h2>
+  <p class="muted">{{ message }}</p>
+  <a class="btn" href="{{ url_for('index') if not session.get('role') else url_for(home_endpoint[session.role]) }}"><i class="fa-solid fa-house"></i> Go to home</a>
+</div>
+{% endmacro %}
+{% block content %}{{ body() }}{% endblock %}
+{% block public %}{{ body() }}{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stat, complaint_table %}
+{% block title %}Staff Dashboard{% endblock %}
+{% block heading %}Staff Dashboard{% endblock %}
+{% block content %}
+<div class="stats">
+  {{ stat('', 'fa-clipboard-list', counts.Total, 'All complaints') }}
+  {{ stat('s-pending', 'fa-hourglass-half', counts['Pending'], 'Pending') }}
+  {{ stat('s-progress', 'fa-gears', counts['In Progress'], 'In Progress') }}
+  {{ stat('s-resolved', 'fa-circle-check', counts['Resolved'], 'Resolved') }}
+  {{ stat('s-rejected', 'fa-circle-xmark', counts['Rejected'], 'Rejected') }}
+  {{ stat('', 'fa-user-check', mine, 'Assigned to me') }}
+</div>
+
+<div class="card">
+  <form method="get" action="{{ url_for('staff_dashboard') }}" class="filters">
+    <div class="field"><label for="q">Search complaint ID</label><input id="q" type="search" name="q" value="{{ f.get('q','') }}" placeholder="SC261128-..."></div>
+    <div class="field"><label for="category">Category</label>
+      <select id="category" name="category"><option value="">All</option>
+        {% for c in categories %}<option value="{{ c.id }}" {% if f.get('category') == c.id|string %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select></div>
+    <div class="field"><label for="department">Department</label>
+      <select id="department" name="department"><option value="">All</option>
+        {% for d in DEPARTMENTS %}<option {% if f.get('department') == d %}selected{% endif %}>{{ d }}</option>{% endfor %}
+      </select></div>
+    <div class="field"><label for="priority">Priority</label>
+      <select id="priority" name="priority"><option value="">All</option>
+        {% for p in PRIORITIES %}<option {% if f.get('priority') == p %}selected{% endif %}>{{ p }}</option>{% endfor %}
+      </select></div>
+    <div class="field"><label for="status">Status</label>
+      <select id="status" name="status"><option value="">All</option>
+        {% for s in STATUSES %}<option {% if f.get('status') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select></div>
+    <div class="actions"><button class="btn" type="submit"><i class="fa-solid fa-filter"></i> Apply</button>
+      <a class="btn btn-outline" href="{{ url_for('staff_dashboard') }}">Reset</a></div>
+  </form>
+</div>
+
+<div class="tabs">
+  <a class="tab {% if not f.get('view') %}active{% endif %}" href="{{ url_for('staff_dashboard') }}">All</a>
+  <a class="tab {% if f.get('view') == 'pending' %}active{% endif %}" href="{{ url_for('staff_dashboard', view='pending') }}">Pending</a>
+  <a class="tab {% if f.get('view') == 'completed' %}active{% endif %}" href="{{ url_for('staff_dashboard', view='completed') }}">Completed</a>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>{{ complaints|length }} complaint{{ '' if complaints|length == 1 else 's' }}</h2></div>
+  {{ complaint_table(complaints, show_student=True, empty_text='No complaints match the selected filters.') }}
+</div>
+{% endblock %}

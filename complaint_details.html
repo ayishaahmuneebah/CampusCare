@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, prio %}
+{% block title %}Complaint {{ c.complaint_id }}{% endblock %}
+{% block heading %}Complaint Details{% endblock %}
+{% block content %}
+<p><a href="{{ url_for(home_endpoint[session.role]) }}">&larr; Back to dashboard</a></p>
+<div class="detail-grid">
+  <div>
+    <div class="card">
+      <div class="card-head">
+        <div><span class="cid">{{ c.complaint_id }}</span><h2>{{ c.title }}</h2></div>
+        <div>{{ badge(c.status) }} {{ prio(c.priority) }}</div>
+      </div>
+      <div class="meta">
+        <div><span>Category</span><b>{{ c.category_name }}</b></div>
+        <div><span>Location</span><b>{{ c.location }}</b></div>
+        <div><span>Department</span><b>{{ c.department }}</b></div>
+        <div><span>Submitted</span><b>{{ c.created_at }}</b></div>
+        <div><span>Last updated</span><b>{{ c.updated_at }}</b></div>
+        {% if c.resolved_at %}<div><span>Resolved on</span><b>{{ c.resolved_at }}</b></div>{% endif %}
+        {% if session.role != 'student' %}
+        <div><span>Student</span><b>{{ c.student_name }}</b></div>
+        <div><span>Roll no.</span><b>{{ c.roll_no }}</b></div>
+        <div><span>Student email</span><b>{{ c.student_email }}</b></div>
+        <div><span>Student department</span><b>{{ c.student_branch }}</b></div>
+        {% endif %}
+        <div><span>Assigned staff</span><b>{{ c.staff_name or 'Not yet assigned' }}</b></div>
+      </div>
+      <h3>Description</h3>
+      <div class="desc">{{ c.description }}</div>
+      {% if c.image %}
+      <h3 class="mt">Evidence</h3>
+      <a href="{{ url_for('uploaded_file', filename=c.image) }}" target="_blank" rel="noopener"><img class="evidence" src="{{ url_for('uploaded_file', filename=c.image) }}" alt="Evidence image"></a>
+      {% endif %}
+      {% if c.remarks %}
+      <div class="response"><b><i class="fa-solid fa-comment-dots"></i> Staff response / remarks</b><div>{{ c.remarks }}</div></div>
+      {% elif session.role == 'student' %}
+      <div class="response"><i class="fa-regular fa-clock"></i> No staff response yet. You will see updates here.</div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3>Status history</h3>
+      <ul class="timeline">
+        {% for u in updates|reverse %}
+        <li><b>{{ u.new_status }}</b> <span class="muted small">by {{ u.updated_by_name }} ({{ u.updated_by_role }})</span>
+          {% if u.old_status and u.old_status != u.new_status %}<span class="muted small"> · {{ u.old_status }} → {{ u.new_status }}</span>{% endif %}
+          {% if u.remarks %}<div>{{ u.remarks }}</div>{% endif %}<div class="when">{{ u.created_at }}</div></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  {% if session.role in ['staff', 'admin'] %}
+  <div>
+    <div class="card">
+      <h3><i class="fa-solid fa-pen-to-square"></i> Update complaint</h3>
+      <form method="post" action="{{ url_for('update_complaint', cid=c.complaint_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field"><label for="status">Status</label>
+          <select id="status" name="status">{% for s in STATUSES %}<option {% if c.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="department">Assign to department</label>
+          <select id="department" name="department">{% for d in DEPARTMENTS %}<option {% if c.department == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="priority">Priority</label>
+          <select id="priority" name="priority">{% for p in PRIORITIES %}<option {% if c.priority == p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+        <div class="field"><label for="remarks">Remarks / response to student</label>
+          <textarea id="remarks" name="remarks" maxlength="1000" placeholder="Describe the action taken or reason...">{{ c.remarks or '' }}</textarea>
+          <div class="hint">Required when marking Resolved or Rejected.</div></div>
+        <button class="btn btn-block" type="submit"><i class="fa-solid fa-floppy-disk"></i> Save update</button>
+        {% if c.status != 'Resolved' %}
+        <button class="btn btn-success btn-block" style="margin-top:.5rem" type="submit" name="status_override" value="Resolved"><i class="fa-solid fa-circle-check"></i> Mark as Resolved</button>
+        {% endif %}
+      </form>
+    </div>
+
+    {% if session.role == 'admin' %}
+    <div class="card">
+      <h3><i class="fa-solid fa-user-tag"></i> Assign to staff</h3>
+      <form method="post" action="{{ url_for('assign_complaint', cid=c.complaint_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="field"><select name="staff_id" aria-label="Staff member">
+          <option value="">— Unassigned —</option>
+          {% for s in staff_list %}<option value="{{ s.id }}" {% if c.assigned_staff_id == s.id %}selected{% endif %}>{{ s.name }} ({{ s.department }})</option>{% endfor %}
+        </select></div>
+        <button class="btn btn-block" type="submit">Assign</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

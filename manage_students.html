@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Manage Students{% endblock %}
+{% block heading %}Manage Students{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="get" action="{{ url_for('manage_students') }}" class="search-row">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search by name, email or roll number" maxlength="60">
+    <button class="btn" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+    <a class="btn btn-outline" href="{{ url_for('manage_students') }}">Reset</a>
+  </form>
+</div>
+<div class="card">
+  <div class="card-head"><h2>{{ students|length }} student{{ '' if students|length == 1 else 's' }}</h2></div>
+  {% if students %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Name</th><th>Roll no.</th><th>Email</th><th>Department</th><th>Complaints</th><th>Status</th><th>Registered</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for s in students %}
+    <tr>
+      <td><b>{{ s.name }}</b></td><td>{{ s.roll_no }}</td><td>{{ s.email }}</td><td>{{ s.department }}</td><td>{{ s.complaints }}</td>
+      <td>{% if s.is_active %}<span class="badge badge-resolved">Active</span>{% else %}<span class="badge badge-rejected">Deactivated</span>{% endif %}</td>
+      <td class="small muted">{{ s.created_at[:10] }}</td>
+      <td><div class="actions">
+        <form class="inline" method="post" action="{{ url_for('toggle_student', student_id=s.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm {{ 'btn-warn' if s.is_active else 'btn-success' }}" type="submit">{{ 'Deactivate' if s.is_active else 'Activate' }}</button>
+        </form>
+        <form class="inline" method="post" action="{{ url_for('reset_student_password', student_id=s.id) }}" data-confirm="Generate a new temporary password for {{ s.name }}?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline" type="submit"><i class="fa-solid fa-key"></i> Reset</button>
+        </form>
+        <form class="inline" method="post" action="{{ url_for('delete_student', student_id=s.id) }}" data-confirm="Permanently delete {{ s.name }} and all of their complaints?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-danger" type="submit"><i class="fa-solid fa-trash"></i></button>
+        </form>
+      </div></td>
+    </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}<div class="empty"><i class="fa-solid fa-user-graduate"></i>No students found.</div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Student Login{% endblock %}
+{% block public %}
+<div class="auth-wrap"><div class="auth-card">
+  <div class="auth-head"><i class="fa-solid fa-user-graduate"></i><h2>Student Login</h2><div class="small">Access your complaint dashboard</div></div>
+  <form class="auth-body" method="post" action="{{ url_for('login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" required maxlength="120" autofocus></div>
+    <div class="field"><label for="password">Password</label><input id="password" type="password" name="password" required></div>
+    <button class="btn btn-block" type="submit"><i class="fa-solid fa-right-to-bracket"></i> Log in</button>
+  </form>
+  <div class="auth-foot">New student? <a href="{{ url_for('register') }}">Create an account</a><br>
+    <span class="muted small">Staff? <a href="{{ url_for('staff_login') }}">Staff login</a> · <a href="{{ url_for('admin_login') }}">Admin login</a></span></div>
+</div></div>
+{% endblock %}

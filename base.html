@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Home{% endblock %} · Smart Campus Portal</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% macro flashes() %}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flashes">
+      {% for category, message in messages %}
+      <div class="flash flash-{{ category }}"><span>{{ message }}</span><button type="button" aria-label="Dismiss">&times;</button></div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+{% endmacro %}
+
+{% if session.get('role') %}
+  {% set menus = {
+    'student': [('student_dashboard','fa-gauge','Dashboard'), ('submit_complaint','fa-pen-to-square','New Complaint'),
+                ('my_complaints','fa-list-check','My Complaints'), ('track_complaint','fa-location-crosshairs','Track Complaint')],
+    'staff': [('staff_dashboard','fa-gauge','Dashboard')],
+    'admin': [('admin_dashboard','fa-gauge','Dashboard'), ('admin_reports','fa-chart-line','Complaints &amp; Reports'),
+              ('manage_staff','fa-user-gear','Manage Staff'), ('manage_students','fa-user-graduate','Manage Students'),
+              ('manage_categories','fa-tags','Categories')] } %}
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><i class="fa-solid fa-school"></i> Smart Campus</div>
+      <nav class="nav">
+        <div class="nav-label">{{ session.role|capitalize }} Menu</div>
+        {% for ep, icon, label in menus[session.role] %}
+        <a class="nav-link {% if request.endpoint == ep %}active{% endif %}" href="{{ url_for(ep) }}"><i class="fa-solid {{ icon }}"></i> {{ label|safe }}</a>
+        {% endfor %}
+      </nav>
+      <div class="sidebar-foot">
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="logout-btn" type="submit"><i class="fa-solid fa-right-from-bracket"></i> Log out</button>
+        </form>
+      </div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
+        <div class="topbar-title">{% block heading %}Dashboard{% endblock %}</div>
+        <div class="user-chip"><span class="av"><i class="fa-solid fa-user"></i></span><span class="nm">{{ session.name }}</span><span class="role-tag">{{ session.role }}</span></div>
+      </header>
+      <main class="content">
+        {{ flashes() }}
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+{% else %}
+  <header class="public-nav">
+    <div class="wrap">
+      <a class="brand" href="{{ url_for('index') }}" style="text-decoration:none"><i class="fa-solid fa-school"></i> Smart Campus Portal</a>
+      <nav class="public-links">
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('login') }}">Student Login</a>
+        <a href="{{ url_for('register') }}">Register</a>
+        <a href="{{ url_for('staff_login') }}">Staff</a>
+        <a href="{{ url_for('admin_login') }}">Admin</a>
+      </nav>
+    </div>
+  </header>
+  <main class="public-main">
+    {{ flashes() }}
+    {% block public %}{% endblock %}
+  </main>
+{% endif %}
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

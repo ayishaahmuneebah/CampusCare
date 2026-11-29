@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stat, complaint_table %}
+{% block title %}Complaints &amp; Reports{% endblock %}
+{% block heading %}Complaints &amp; Reports{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="get" action="{{ url_for('admin_reports') }}" class="filters">
+    <div class="field"><label>Complaint ID</label><input type="search" name="q" value="{{ f.get('q','') }}"></div>
+    <div class="field"><label>Category</label><select name="category"><option value="">All</option>
+      {% for c in categories %}<option value="{{ c.id }}" {% if f.get('category') == c.id|string %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Department</label><select name="department"><option value="">All</option>
+      {% for d in DEPARTMENTS %}<option {% if f.get('department') == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Priority</label><select name="priority"><option value="">All</option>
+      {% for p in PRIORITIES %}<option {% if f.get('priority') == p %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+    <div class="field"><label>Status</label><select name="status"><option value="">All</option>
+      {% for s in STATUSES %}<option {% if f.get('status') == s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+    <div class="field"><label>From</label><input type="date" name="date_from" value="{{ f.get('date_from','') }}"></div>
+    <div class="field"><label>To</label><input type="date" name="date_to" value="{{ f.get('date_to','') }}"></div>
+    <div class="actions"><button class="btn" type="submit"><i class="fa-solid fa-filter"></i> Generate</button>
+      <a class="btn btn-outline" href="{{ url_for('admin_reports') }}">Reset</a></div>
+  </form>
+</div>
+
+<div class="stats">
+  {{ stat('', 'fa-clipboard-list', complaints|length, 'Matching complaints') }}
+  {{ stat('s-pending', 'fa-hourglass-half', summary['Pending'], 'Pending') }}
+  {{ stat('s-progress', 'fa-gears', summary['In Progress'], 'In Progress') }}
+  {{ stat('s-resolved', 'fa-circle-check', summary['Resolved'], 'Resolved') }}
+  {{ stat('s-rejected', 'fa-circle-xmark', summary['Rejected'], 'Rejected') }}
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>Report results</h2>
+    <a class="btn btn-success" href="{{ url_for('export_report', **f.to_dict()) }}"><i class="fa-solid fa-file-csv"></i> Download CSV</a></div>
+  {{ complaint_table(complaints, show_student=True, empty_text='No complaints match these filters.') }}
+</div>
+{% endblock %}

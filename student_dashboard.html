@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_macros.html" import stat, complaint_table %}
+{% block title %}Student Dashboard{% endblock %}
+{% block heading %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="card" style="background:linear-gradient(135deg,var(--blue-700),var(--blue-500));color:#fff">
+  <div class="card-head">
+    <div><h2>Hello, {{ session.name }} 👋</h2><div style="opacity:.9">{{ g.user.department }} · {{ g.user.roll_no }}</div></div>
+    <a class="btn btn-outline" href="{{ url_for('submit_complaint') }}"><i class="fa-solid fa-plus"></i> Submit new complaint</a>
+  </div>
+</div>
+
+<div class="stats">
+  {{ stat('', 'fa-clipboard-list', counts.Total, 'Total complaints') }}
+  {{ stat('s-pending', 'fa-hourglass-half', counts['Pending'], 'Pending') }}
+  {{ stat('s-progress', 'fa-gears', counts['In Progress'], 'In Progress') }}
+  {{ stat('s-resolved', 'fa-circle-check', counts['Resolved'], 'Resolved') }}
+  {{ stat('s-rejected', 'fa-circle-xmark', counts['Rejected'], 'Rejected') }}
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>Recent complaints</h2><a class="btn btn-sm btn-outline" href="{{ url_for('my_complaints') }}">View all</a></div>
+  {{ complaint_table(recent, empty_text='You have not submitted any complaints yet.') }}
+</div>
+{% endblock %}

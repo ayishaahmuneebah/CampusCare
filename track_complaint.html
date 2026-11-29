@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge, prio %}
+{% block title %}Track Complaint{% endblock %}
+{% block heading %}Track Complaint{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="get" action="{{ url_for('track_complaint') }}" class="search-row">
+    <input type="search" name="cid" value="{{ cid }}" placeholder="Enter your complaint ID, e.g. SC261128-A1B2C3" required maxlength="40">
+    <button class="btn" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Track</button>
+  </form>
+</div>
+
+{% if complaint %}
+{% set st = complaint.status %}
+<div class="card">
+  <div class="card-head">
+    <div><span class="cid">{{ complaint.complaint_id }}</span><h2>{{ complaint.title }}</h2></div>
+    <div>{{ badge(st) }}</div>
+  </div>
+  <div class="stepper">
+    <div class="st done">Submitted</div>
+    <div class="st {% if st in ['In Progress','Resolved'] %}done{% endif %}">In Progress</div>
+    <div class="st {% if st == 'Resolved' %}done{% elif st == 'Rejected' %}bad{% endif %}">{{ 'Rejected' if st == 'Rejected' else 'Resolved' }}</div>
+  </div>
+  <div class="meta">
+    <div><span>Category</span><b>{{ complaint.category_name }}</b></div>
+    <div><span>Location</span><b>{{ complaint.location }}</b></div>
+    <div><span>Priority</span>{{ prio(complaint.priority) }}</div>
+    <div><span>Handling department</span><b>{{ complaint.department }}</b></div>
+    <div><span>Submitted</span><b>{{ complaint.created_at[:16] }}</b></div>
+    <div><span>Last update</span><b>{{ complaint.updated_at[:16] }}</b></div>
+  </div>
+  {% if complaint.remarks %}
+  <div class="response"><b><i class="fa-solid fa-comment-dots"></i> Staff response</b><div>{{ complaint.remarks }}</div></div>
+  {% endif %}
+  <h3 class="mt">History</h3>
+  <ul class="timeline">
+    {% for u in updates %}
+    <li><b>{{ u.new_status }}</b> <span class="muted small">by {{ u.updated_by_name }} ({{ u.updated_by_role }})</span>
+      <div>{{ u.remarks }}</div><div class="when">{{ u.created_at }}</div></li>
+    {% endfor %}
+  </ul>
+  <a class="btn btn-outline" href="{{ url_for('complaint_details', cid=complaint.complaint_id) }}">Open full details</a>
+</div>
+{% elif not searched %}
+<div class="card empty"><i class="fa-solid fa-location-crosshairs"></i>Enter a complaint ID above to see its live status and staff responses.</div>
+{% endif %}
+{% endblock %}

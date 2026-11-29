@@ -1,0 +1,36 @@
+{% macro badge(status) %}<span class="badge badge-{{ status|slug }}">{{ status }}</span>{% endmacro %}
+{% macro prio(p) %}<span class="prio prio-{{ p|lower }}">{{ p }}</span>{% endmacro %}
+
+{% macro stat(cls, icon, number, label) %}
+<div class="stat {{ cls }}"><div class="ico"><i class="fa-solid {{ icon }}"></i></div>
+  <div><div class="num">{{ number }}</div><div class="lbl">{{ label }}</div></div></div>
+{% endmacro %}
+
+{% macro complaint_table(rows, show_student=False, empty_text='No complaints found.') %}
+{% if rows %}
+<div class="table-wrap">
+<table>
+  <thead><tr>
+    <th>Complaint ID</th><th>Title</th><th>Category</th>{% if show_student %}<th>Student</th><th>Department</th>{% endif %}
+    <th>Priority</th><th>Status</th><th>Submitted</th><th></th>
+  </tr></thead>
+  <tbody>
+  {% for r in rows %}
+  <tr>
+    <td><a class="cid" href="{{ url_for('complaint_details', cid=r.complaint_id) }}">{{ r.complaint_id }}</a></td>
+    <td>{{ r.title|truncate(45) }}</td>
+    <td>{{ r.category_name }}</td>
+    {% if show_student %}<td>{{ r.student_name }}<br><span class="muted small">{{ r.roll_no }}</span></td><td>{{ r.department }}{% if r.staff_name %}<br><span class="muted small">{{ r.staff_name }}</span>{% endif %}</td>{% endif %}
+    <td>{{ prio(r.priority) }}</td>
+    <td>{{ badge(r.status) }}</td>
+    <td class="small muted">{{ r.created_at[:16] }}</td>
+    <td><a class="btn btn-sm btn-outline" href="{{ url_for('complaint_details', cid=r.complaint_id) }}">View</a></td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty"><i class="fa-regular fa-folder-open"></i>{{ empty_text }}</div>
+{% endif %}
+{% endmacro %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Admin Login{% endblock %}
+{% block public %}
+<div class="auth-wrap"><div class="auth-card">
+  <div class="auth-head"><i class="fa-solid fa-user-shield"></i><h2>Administrator Login</h2><div class="small">Authorised personnel only</div></div>
+  <form class="auth-body" method="post" action="{{ url_for('admin_login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label for="username">Username</label><input id="username" type="text" name="username" required maxlength="60" autofocus></div>
+    <div class="field"><label for="password">Password</label><input id="password" type="password" name="password" required></div>
+    <button class="btn btn-block" type="submit"><i class="fa-solid fa-lock"></i> Secure log in</button>
+  </form>
+  <div class="auth-foot"><a href="{{ url_for('index') }}">&larr; Back to home</a></div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Student Registration{% endblock %}
+{% block public %}
+<div class="auth-wrap wide"><div class="auth-card">
+  <div class="auth-head"><i class="fa-solid fa-user-plus"></i><h2>Student Registration</h2><div class="small">Create your Smart Campus account</div></div>
+  <form class="auth-body" method="post" action="{{ url_for('register') }}" data-passcheck>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <div class="field"><label for="name">Full name</label><input id="name" type="text" name="name" required minlength="2" maxlength="60" value="{{ form.get('name','') }}"></div>
+      <div class="field"><label for="roll_no">Roll number / USN</label><input id="roll_no" type="text" name="roll_no" required minlength="3" maxlength="20" value="{{ form.get('roll_no','') }}"></div>
+      <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" required maxlength="120" value="{{ form.get('email','') }}"></div>
+      <div class="field"><label for="department">Department</label>
+        <select id="department" name="department" required>
+          <option value="">Select department</option>
+          {% for b in branches %}<option value="{{ b }}" {% if form.get('department') == b %}selected{% endif %}>{{ b }}</option>{% endfor %}
+        </select></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" name="password" required minlength="8" maxlength="64"><div class="hint">At least 8 characters with a letter and a digit.</div></div>
+      <div class="field"><label for="confirm_password">Confirm password</label><input id="confirm_password" type="password" name="confirm_password" required minlength="8" maxlength="64"></div>
+    </div>
+    <button class="btn btn-block" type="submit"><i class="fa-solid fa-user-plus"></i> Register</button>
+  </form>
+  <div class="auth-foot">Already registered? <a href="{{ url_for('login') }}">Log in</a></div>
+</div></div>
+{% endblock %}

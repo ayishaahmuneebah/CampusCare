@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import complaint_table %}
+{% block title %}My Complaints{% endblock %}
+{% block heading %}My Complaints{% endblock %}
+{% block content %}
+<div class="card">
+  <form method="get" action="{{ url_for('my_complaints') }}" class="filters">
+    <div class="field"><label for="q">Search ID or title</label><input id="q" type="search" name="q" value="{{ q }}" placeholder="SC261128-..."></div>
+    <div class="field"><label for="status">Status</label>
+      <select id="status" name="status"><option value="">All statuses</option>
+        {% for s in STATUSES %}<option value="{{ s }}" {% if status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select></div>
+    <div class="actions"><button class="btn" type="submit"><i class="fa-solid fa-filter"></i> Filter</button>
+      <a class="btn btn-outline" href="{{ url_for('my_complaints') }}">Reset</a></div>
+  </form>
+</div>
+<div class="card">
+  <div class="card-head"><h2>{{ complaints|length }} complaint{{ '' if complaints|length == 1 else 's' }}</h2>
+    <a class="btn btn-sm" href="{{ url_for('submit_complaint') }}"><i class="fa-solid fa-plus"></i> New</a></div>
+  {{ complaint_table(complaints, empty_text='No complaints match your filters.') }}
+</div>
+{% endblock %}

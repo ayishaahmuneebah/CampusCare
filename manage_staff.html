@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Manage Staff{% endblock %}
+{% block heading %}Manage Staff{% endblock %}
+{% block content %}
+<div class="card">
+  <h2><i class="fa-solid fa-user-plus"></i> Add staff account</h2>
+  <form method="post" action="{{ url_for('add_staff') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <div class="field"><label>Full name</label><input type="text" name="name" required minlength="2" maxlength="60"></div>
+      <div class="field"><label>Email</label><input type="email" name="email" required maxlength="120"></div>
+      <div class="field"><label>Department</label><select name="department" required>{% for d in DEPARTMENTS %}<option>{{ d }}</option>{% endfor %}</select></div>
+      <div class="field"><label>Password</label><input type="password" name="password" required minlength="8" maxlength="64"><div class="hint">8+ characters, letter and digit.</div></div>
+    </div>
+    <button class="btn" type="submit"><i class="fa-solid fa-plus"></i> Create staff</button>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>{{ staff|length }} staff member{{ '' if staff|length == 1 else 's' }}</h2></div>
+  {% if staff %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Assigned</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for s in staff %}
+    <tr>
+      <td><b>{{ s.name }}</b></td><td>{{ s.email }}</td><td>{{ s.department }}</td><td>{{ s.assigned }}</td>
+      <td>{% if s.is_active %}<span class="badge badge-resolved">Active</span>{% else %}<span class="badge badge-rejected">Disabled</span>{% endif %}</td>
+      <td class="small muted">{{ s.created_at[:10] }}</td>
+      <td><div class="actions">
+        <button type="button" class="btn btn-sm btn-outline" data-modal="staffModal"
+          data-action="{{ url_for('edit_staff', staff_id=s.id) }}" data-f-name="{{ s.name }}" data-f-email="{{ s.email }}"
+          data-f-department="{{ s.department }}" data-f-is_active="{{ 1 if s.is_active else 0 }}"><i class="fa-solid fa-pen"></i> Edit</button>
+        <form class="inline" method="post" action="{{ url_for('delete_staff', staff_id=s.id) }}" data-confirm="Remove {{ s.name }}? Their complaints will become unassigned.">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-danger" type="submit"><i class="fa-solid fa-trash"></i> Remove</button>
+        </form>
+      </div></td>
+    </tr>
+    {% endfor %}
+    </tbody></table></div>
+  {% else %}<div class="empty"><i class="fa-solid fa-user-gear"></i>No staff accounts yet.</div>{% endif %}
+</div>
+
+<div class="modal" id="staffModal"><div class="modal-box">
+  <h2>Edit staff</h2>
+  <form method="post" action="">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field"><label>Full name</label><input type="text" name="name" required minlength="2" maxlength="60"></div>
+    <div class="field"><label>Email</label><input type="email" name="email" required maxlength="120"></div>
+    <div class="field"><label>Department</label><select name="department">{% for d in DEPARTMENTS %}<option>{{ d }}</option>{% endfor %}</select></div>
+    <div class="field"><label>New password (leave blank to keep current)</label><input type="password" name="password" maxlength="64" autocomplete="new-password"></div>
+    <div class="field"><label class="check"><input type="checkbox" name="is_active" value="1"> Account active</label></div>
+    <div class="actions"><button class="btn" type="submit">Save changes</button><button class="btn btn-outline" type="button" data-close>Cancel</button></div>
+  </form>
+</div></div>
+{% endblock %}

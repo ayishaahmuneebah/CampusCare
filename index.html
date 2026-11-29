@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Welcome{% endblock %}
+{% block public %}
+<section class="hero">
+  <h1>Smart Campus Complaint Management</h1>
+  <p>Report campus problems in a minute, follow every update in real time, and help your college fix issues faster.</p>
+  <a class="btn btn-outline" href="{{ url_for('login') }}"><i class="fa-solid fa-right-to-bracket"></i> Student Login</a>
+  <a class="btn" style="background:rgba(255,255,255,.18)" href="{{ url_for('register') }}"><i class="fa-solid fa-user-plus"></i> Create Account</a>
+</section>
+
+<div class="grid-3">
+  <div class="role-card"><div class="ico"><i class="fa-solid fa-user-graduate"></i></div><h3>Students</h3>
+    <p class="muted small">Submit complaints with photos and track their status until resolved.</p>
+    <a class="btn btn-sm" href="{{ url_for('login') }}">Student Login</a></div>
+  <div class="role-card"><div class="ico"><i class="fa-solid fa-screwdriver-wrench"></i></div><h3>Staff</h3>
+    <p class="muted small">Review, filter, assign and resolve complaints for your department.</p>
+    <a class="btn btn-sm" href="{{ url_for('staff_login') }}">Staff Login</a></div>
+  <div class="role-card"><div class="ico"><i class="fa-solid fa-user-shield"></i></div><h3>Administrators</h3>
+    <p class="muted small">Monitor statistics, manage accounts and generate reports.</p>
+    <a class="btn btn-sm" href="{{ url_for('admin_login') }}">Admin Login</a></div>
+</div>
+
+<h2 class="mt">How it works</h2>
+<div class="steps">
+  <div class="step"><b>1. Log in</b>Register once with your roll number.</div>
+  <div class="step"><b>2. Submit</b>Describe the issue, pick a location, attach a photo.</div>
+  <div class="step"><b>3. Get an ID</b>Every complaint receives a unique tracking ID.</div>
+  <div class="step"><b>4. Staff acts</b>Staff review it and mark it In Progress.</div>
+  <div class="step"><b>5. Resolved</b>See the staff response and remarks.</div>
+</div>
+{% endblock %}
